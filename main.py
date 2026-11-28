@@ -121,8 +121,9 @@ def new_input(prompt_text, max_val=sys.maxsize, min_val=1):
         tools.fade_print("✕ Ошибка ввода! Попробуйте ещё раз.", white_tag=True, time_show=1.5, color="ff0000")
     return new_input(prompt_text, max_val, min_val)
 
-
+email =""
 def get_age_and_name():
+    global email
     try:
         tools.fade_print("Импорт данных меню из JSON...", white_tag=True, time_show=0.01)
         with open("info.json", "r", encoding="utf-8") as file:
@@ -143,100 +144,114 @@ def get_age_and_name():
             json.dump(info_def, file, indent=4, ensure_ascii=False)
             information = info_def
 
-    tools.fade_print("Пожалуйста введите своё ФИО или 1, для входа:", white_tag=True, time_show=0.01)
-    name = input("› ")
-    if name == "1":
+    tools.fade_print("Пожалуйста введите своё ФИО- 2 или 1, для входа:", white_tag=True, time_show=0.01)
+    names = int(input("› "))
+    if names == 1:
         tools.fade_print("Пожалуйста введите свой email:", white_tag=True,
                          time_show=0.01)
         email = input("› ").lower()
         if email in information:
             user_data = information[email]
-
             tools.fade_print("Пожалуйста введите пароль:", white_tag=True, time_show=0.01)
             password_input = input("› ")
+            if email == "admin@tatsumaki.xyz":
+                if user_data.get("password") == password_input:
+                    tools.fade_print("добрый день admin", white_tag=True, time_show=3)
+                    with open("menu.json", "r", encoding="utf-8") as file:
+                        menu_data=json.load(file)
+                    return  main_menu(menu=menu_data,cart=[],age=user_data["age"],balance=0,bonus=50)
 
-            if user_data.get("password") == password_input:
-                return user_data["age"], user_data["name"], user_data["phone"], email
-            else:
-                tools.fade_print("✕ Неверный пароль.", white_tag=True, time_show=3, color="ff0000")
-                return get_age_and_name()
-        else:
-            tools.fade_print("✕ Почта не найдена.",
-                             white_tag=True,
-                             time_show=3, color="ff0000")
-            return get_age_and_name()
+                else:
+                    tools.fade_print("✕  ай ай ай Неверный пароль.", white_tag=True, time_show=3, color="ff0000")
+                    return get_age_and_name()
+    elif names == 2:
+        name  = None
+        while name is None:
+            try:
+                tools.fade_print("Пожалуйста введите свое имя:", white_tag=True, time_show=0.01)
+                name_input = input("› ")
+                if 0 < len(name_input) <= 100:
+                    name = name_input
+                else:
+                    tools.fade_print("✕ имя должно быть в пределах (0-100).",
+                                     white_tag=True,
+                                     time_show=3, color="ff0000")
+            except ValueError:
+                tools.fade_print("✕ Ошибка ввода! Попробуйте ещё раз.", white_tag=True, time_show=3, color="ff0000")
 
-    age = None
-    while age is None:
-        try:
-            tools.fade_print("Пожалуйста введите свой возраст (только число):", white_tag=True, time_show=0.01)
-            age_input = int(input("› "))
-            if 3 < age_input < 123:
-                age = age_input
-            else:
-                tools.fade_print("✕ Возраст должен быть в разумных пределах (4-122). Попробуйте ещё раз.",
-                                 white_tag=True,
-                                 time_show=3, color="ff0000")
-        except ValueError:
-            tools.fade_print("✕ Ошибка ввода! Попробуйте ещё раз.", white_tag=True, time_show=3, color="ff0000")
+        age = None
+        while age is None:
+            try:
+                tools.fade_print("Пожалуйста введите свой возраст (только число):", white_tag=True, time_show=0.01)
+                age_input = int(input("› "))
+                if 3 < age_input < 123:
+                    age = age_input
+                else:
+                    tools.fade_print("✕ Возраст должен быть в разумных пределах (4-122). Попробуйте ещё раз.",
+                                     white_tag=True,
+                                     time_show=3, color="ff0000")
+            except ValueError:
+                tools.fade_print("✕ Ошибка ввода! Попробуйте ещё раз.", white_tag=True, time_show=3, color="ff0000")
 
-    number = None
-    while number is None:
-        tools.fade_print("Пожалуйста введите свой номер телефона:", white_tag=True,
-                         time_show=0.01)
-        number_raw = input("› ").strip()
+        number = None
+        while number is None:
+            tools.fade_print("Пожалуйста введите свой номер телефона:", white_tag=True,
+                             time_show=0.01)
+            number_raw = input("› ").strip()
 
-        if bool(re.fullmatch(r"^((8|\+7)[\- ]?)?(\(?\d{3}\)?[\- ]?)?[\d\- ]{7,10}$", number_raw)):
-            normalized_number = re.sub(r"[^\d]", "", number_raw)
-            if normalized_number.startswith("8"):
-                normalized_number = "7" + normalized_number[1:]
-            elif normalized_number.startswith("+7"):
-                normalized_number = normalized_number[1:]
+            if bool(re.fullmatch(r"^((8|\+7)[\- ]?)?(\(?\d{3}\)?[\- ]?)?[\d\- ]{7,10}$", number_raw)):
+                normalized_number = re.sub(r"[^\d]", "", number_raw)
+                if normalized_number.startswith("8"):
+                    normalized_number = "7" + normalized_number[1:]
+                elif normalized_number.startswith("+7"):
+                    normalized_number = normalized_number[1:]
 
-            if len(normalized_number) == 11 and normalized_number.startswith("7"):
-                number = normalized_number
+                if len(normalized_number) == 11 and normalized_number.startswith("7"):
+                    number = normalized_number
+                else:
+                    tools.fade_print("✕ Номер телефона введен неверно. Поддерживается только +7/8.",
+                                     white_tag=True,
+                                     time_show=3, color="ff0000")
             else:
                 tools.fade_print("✕ Номер телефона введен неверно. Поддерживается только +7/8.",
                                  white_tag=True,
                                  time_show=3, color="ff0000")
-        else:
-            tools.fade_print("✕ Номер телефона введен неверно. Поддерживается только +7/8.",
-                             white_tag=True,
-                             time_show=3, color="ff0000")
 
-    email = None
-    while email is None:
-        tools.fade_print("Пожалуйста введите свой email:", white_tag=True,
-                         time_show=0.01)
-        email_input = input("› ").lower()
-        if bool(re.fullmatch(
-                r"""(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])"""
-                , email_input)):
-            if email_input in information:
-                tools.fade_print("✕ Эта почта уже зарегистрирована. Попробуйте войти.",
-                                 white_tag=True, time_show=3, color="ffb300")
-                return get_age_and_name()
-            tools.fade_print("Придумайте пароль для входа:", white_tag=True, time_show=0.01)
-            password_input = input("› ")
-            email = email_input
-            information[email] = {
-                "name": name.title(),
-                "age": age,
-                "phone": number,
-                "password": password_input
-            }
-            try:
-                with open("info.json", "w", encoding="utf-8") as file:
-                    json.dump(information, file, indent=4, ensure_ascii=False)
-            except IOError:
-                tools.fade_print("✕ Ошибка сохранения данных пользователя.",
-                                 white_tag=True, time_show=3, color="ff0000")
+        email = None
+        while email is None:
+            tools.fade_print("Пожалуйста введите свой email:", white_tag=True,
+                             time_show=0.01)
+            email_input = input("› ").lower()
+            if bool(re.fullmatch(
+                    r"""(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])"""
+                    , email_input)):
+                if email_input in information:
+                    tools.fade_print("✕ Эта почта уже зарегистрирована. Попробуйте войти.",
+                                     white_tag=True, time_show=3, color="ffb300")
+                    return get_age_and_name()
+                tools.fade_print("Придумайте пароль для входа:", white_tag=True, time_show=0.01)
+                password_input = input("› ")
+                email = email_input
+                information[email] = {
+                    "name": name.title(),
+                    "age": age,
+                    "phone": number,
+                    "password": password_input
+                }
+                try:
+                    with open("info.json", "w", encoding="utf-8") as file:
+                        json.dump(information, file, indent=4, ensure_ascii=False)
+                except IOError:
+                    tools.fade_print("✕ Ошибка сохранения данных пользователя.",
+                                     white_tag=True, time_show=3, color="ff0000")
 
-            return age, name, number, email
-        else:
-            tools.fade_print(f"✕ Почта введена неверно.",
-                             white_tag=True,
-                             time_show=3, color="ff0000")
+                return age, name, number, email
+            else:
+                tools.fade_print(f"✕ Почта введена неверно.",
+                                 white_tag=True,
+                                 time_show=3, color="ff0000")
+    return get_age_and_name()
+
 
 
 def display_image_from_url(url, w=180):
@@ -510,7 +525,7 @@ def open_cart(menu, cart, age, balance, bonus):
             "\nрекомендуем к вашему заказу:",white_tag=True,time_show=0.01,color="ffd700")
         for i, rec in enumerate(recs):
             tools.fade_print(
-                f"| + {i + 1}. {rec['name']} ({rec['category']}) - {rec['price_rub']} руб",white_tag=True,time_show=0.01,color="b5b5b5")
+                f"|{i + 1}. {rec['name']} ({rec['category']}) - {rec['price_rub']} руб",white_tag=True,time_show=0.01,color="b5b5b5")
 
 
     tools.fade_print(
@@ -580,23 +595,71 @@ def open_cart(menu, cart, age, balance, bonus):
 # --- Основное меню ---
 def main_menu(menu, cart, age, balance, bonus):
     print("\n" * 5)
-    tools.fade_print("⇌ Главное меню", white_tag=True, time_show=0.01, color="ffffff")
-    tools.fade_print("| 1. Меню", white_tag=True, time_show=0.01, color="b5b5b5")
-    tools.fade_print(f"| 2. Корзина ({len(cart)})", white_tag=True, time_show=0.01, color="b5b5b5")
-    tools.fade_print(f"| 3. Моя KASHOLKA)", white_tag=True, time_show=0.01,
-                     color="b5b5b5")
+    if email !="admin@tatsumaki.xyz":
+        tools.fade_print("⇌ Главное меню", white_tag=True, time_show=0.01, color="ffffff")
+        tools.fade_print("| 1. Меню", white_tag=True, time_show=0.01, color="b5b5b5")
+        tools.fade_print(f"| 2. Корзина ({len(cart)})", white_tag=True, time_show=0.01, color="b5b5b5")
+        tools.fade_print(f"| 3. Моя KASHOLKA)", white_tag=True, time_show=0.01,
+                         color="b5b5b5")
 
-    max_option = 3
+        max_option = 3
 
-    answer = new_input("", max_val=max_option)
+        answer = new_input("", max_val=max_option)
 
-    if answer == 1:
-        return open_menu(menu, cart, age, balance, bonus)
-    elif answer == 2:
-        return open_cart(menu, cart, age, balance, bonus)
-    elif answer == 3:
-        return open_cash(menu, cart, age, balance, bonus)
+        if answer == 1:
+            return open_menu(menu, cart, age, balance, bonus)
+        elif answer == 2:
+            return open_cart(menu, cart, age, balance, bonus)
+        elif answer == 3:
+            return open_cash(menu, cart, age, balance, bonus)
+    else:
+        tools.fade_print("⇌ Главное меню", white_tag=True, time_show=0.01, color="ffffff")
+        tools.fade_print("| 1. Меню", white_tag=True, time_show=0.01, color="b5b5b5")
+        tools.fade_print(f"| 2. Корзина ({len(cart)})", white_tag=True, time_show=0.01, color="b5b5b5")
+        tools.fade_print(f"| 3. Моя KASHOLKA)", white_tag=True, time_show=0.01,
+                         color="b5b5b5")
+        tools.fade_print(f"| 4. Посмотреть пользователей", white_tag=True, time_show=0.01,
+                         color="b5b5b5")
+        tools.fade_print(f"| 5. Забанить пользователя", white_tag=True, time_show=0.01,
+                         color="b5b5b5")
+        max_option = 5
 
+        answer = new_input("", max_val=max_option)
+
+        if answer == 1:
+            return open_menu(menu, cart, age, balance, bonus)
+        elif answer == 2:
+            return open_cart(menu, cart, age, balance, bonus)
+        elif answer == 3:
+            return open_cash(menu, cart, age, balance, bonus)
+        elif answer == 4:
+            with open("info.json", "r", encoding="utf-8") as f:
+                data = json.load(f)
+                tools.fade_print(f"| 4. пользователи и их информация)\n", white_tag=True, time_show=0.01,
+                color="b5b5b5")
+                print(json.dumps(data, indent=4, ensure_ascii=False))
+                return  main_menu(menu,cart,age,balance,bonus)
+        elif answer == 5:
+            with open("info.json", "r", encoding="utf-8") as f:
+                data =json.load(f)
+                print(json.dumps(data, indent=4, ensure_ascii=False))
+                tools.fade_print(f"| 1. назад.\n", white_tag=True, time_show=0.01,
+                                 color="b5b5b5")
+                tools.fade_print(f"| 2. забанить пользователя\n", white_tag=True, time_show=0.01,
+                                 color="b5b5b5")
+                choicec=int(input())
+                if choicec ==1:
+                    return main_menu(menu,cart,age,balance,bonus)
+                if choicec ==2:
+                    a=input("Выберите кого забанить\n")
+                    data.pop(a,None)
+                    with open("info.json", "w", encoding="utf-8") as file:
+                        json.dump(data, file, ensure_ascii=False, indent=4)
+                        print(json.dumps(data, indent=4, ensure_ascii=False))
+                    return  main_menu(menu,cart,age,balance,bonus)
+                else:
+                    print("введите 1 или 2")
+                    return  main_menu(menu,cart,age,balance,bonus)
 
 # --- Кошелек ---
 # Мистер мужчина, вы обронили кошелку
@@ -605,7 +668,7 @@ def open_cash(menu, cart, age, balance, bonus):
     tools.fade_print(f"| Баланс: {balance}", white_tag=True, time_show=0.01, color="b5b5b5")
     tools.fade_print(f"- Инфо: В данный момент нельзя потратить, он в разработке.", time_show=0.01)
     tools.fade_print(f"| 1. Назад", white_tag=True, time_show=0.01, color="b5b5b5")
-    tools.fade_print(f"| 2. поплнить балик\n", white_tag=True, time_show=0.01, color="b5b5b5")
+    tools.fade_print(f"| 2. пополнить баланс\n", white_tag=True, time_show=0.01, color="b5b5b5")
     while True:
         a = int(input())
         if a == 2:

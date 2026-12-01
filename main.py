@@ -1,4 +1,4 @@
-# --- Импорты ---
+ # --- Импорты ---
 import random
 import math
 import time
@@ -150,6 +150,8 @@ def get_age_and_name():
         tools.fade_print("Пожалуйста введите свой email:", white_tag=True,
                          time_show=0.01)
         email = input("› ").lower()
+        with open("info.json", "r") as fa:
+            dataa = json.load(fa)
         if email in information:
             user_data = information[email]
             tools.fade_print("Пожалуйста введите пароль:", white_tag=True, time_show=0.01)
@@ -164,6 +166,21 @@ def get_age_and_name():
                 else:
                     tools.fade_print("✕  ай ай ай Неверный пароль.", white_tag=True, time_show=3, color="ff0000")
                     return get_age_and_name()
+            elif email in dataa:
+                if user_data.get("password") == password_input:
+                    tools.fade_print(f"Здраствуйте {user_data['name']}", white_tag=True, time_show=3)
+                    with open("menu.json", "r", encoding="utf-8") as file:
+                        menu_data=json.load(file)
+                    return  main_menu(menu=menu_data,cart=[],age=user_data["age"],balance=0,bonus=50)
+                else:
+                    tools.fade_print("✕  ай ай ай Неверный пароль.", white_tag=True, time_show=3, color="ff0000")
+                    return get_age_and_name()
+        else:
+            tools.fade_print("почта не найдено", white_tag=True, time_show=3, color="ff0000")
+            return get_age_and_name()
+
+
+
     elif names == 2:
         name  = None
         while name is None:
@@ -561,8 +578,10 @@ def open_cart(menu, cart, age, balance, bonus):
     )
     tools.fade_print(
         f"| 2. Наличными при получении",white_tag=True,time_show=0.01,color="b5b5b5")
+    tools.fade_print(
+        f"| 3. Вернуться назад", white_tag=True, time_show=0.01, color="b5b5b5")
 
-    payment_choice = new_input("", max_val=2)
+    payment_choice = new_input("", max_val=3)
 
     if payment_choice == 1:
         if balance >= final_price:
@@ -588,6 +607,8 @@ def open_cart(menu, cart, age, balance, bonus):
     elif payment_choice == 2:
         pay_cash(cart, final_price)
         cart.clear()
+        return main_menu(menu, cart, age, balance, bonus)
+    elif payment_choice == 3:
         return main_menu(menu, cart, age, balance, bonus)
 
 
@@ -666,13 +687,12 @@ def main_menu(menu, cart, age, balance, bonus):
 def open_cash(menu, cart, age, balance, bonus):
     tools.fade_print("⇌ Кошелек", white_tag=True, time_show=0.01, color="ffffff")
     tools.fade_print(f"| Баланс: {balance}", white_tag=True, time_show=0.01, color="b5b5b5")
-    tools.fade_print(f"- Инфо: В данный момент нельзя потратить, он в разработке.", time_show=0.01)
     tools.fade_print(f"| 1. Назад", white_tag=True, time_show=0.01, color="b5b5b5")
     tools.fade_print(f"| 2. пополнить баланс\n", white_tag=True, time_show=0.01, color="b5b5b5")
     while True:
         a = int(input())
         if a == 2:
-            ball = int(input("сколько деняг хотите\n"))
+            ball = int(input("сколько хотите пополнить\n"))
             if 0 < ball < 1000000000000000000000000000000000000000:
                 balance += ball
                 return main_menu(menu, cart, age, balance, bonus)

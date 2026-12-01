@@ -87,7 +87,7 @@ train_data = []
 for (id1, id2), count in pair_counts.items():
     x1 = min(item_counts[id2] / 100.0, 1.0)
     x2 = min(count / 15.0, 1.0)
-    target = 1 if count >= 3 else 0
+    target = 1 if count >= 15 else 0
     train_data.append((x1, x2, target))
 
 network = XORNetwork()
